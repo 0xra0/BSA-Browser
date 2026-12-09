@@ -1,0 +1,15 @@
+[package]
+name = "sharp-bsa-ba2"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Rust port of Sharp.BSA.BA2 — Bethesda archive (BSA/BA2/DAT) reader, byte-for-byte faithful"
+
+[dependencies]
+flate2 = { workspace = true }
+lz4_flex = { workspace = true }
+thiserror = { workspace = true }
+memmap2 = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"

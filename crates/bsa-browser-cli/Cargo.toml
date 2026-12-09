@@ -1,0 +1,15 @@
+[package]
+name = "bsa-browser-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "BSA Browser CLI — Rust port of the C# BSA_Browser_CLI (bsab)"
+
+[[bin]]
+name = "bsab"
+path = "src/main.rs"
+
+[dependencies]
+sharp-bsa-ba2 = { path = "../sharp-bsa-ba2" }
+regex.workspace = true
+libc.workspace = true

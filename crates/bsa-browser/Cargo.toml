@@ -1,0 +1,37 @@
+[package]
+name = "bsa-browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "BSA Browser GUI — Rust port of the C# Avalonia app on eframe/egui + wgpu"
+
+[lib]
+name = "bsa_browser"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bsa-browser"
+path = "src/main.rs"
+
+[dependencies]
+ureq = { workspace = true }
+x11rb = { workspace = true, optional = true }
+sharp-bsa-ba2 = { path = "../sharp-bsa-ba2" }
+eframe = { workspace = true }
+egui = "0.31"
+egui-wgpu = "0.31"
+egui_extras = { workspace = true }
+image = { workspace = true }
+rfd = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+regex = { workspace = true }
+texture2ddecoder = { workspace = true }
+pollster = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+default = ["x11-clipboard"]
+x11-clipboard = ["dep:x11rb"]

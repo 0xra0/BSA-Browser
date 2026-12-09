@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sharp-bsa-ba2",
+    "crates/bsa-browser",
+    "crates/bsa-browser-cli",
+]
+
+[workspace.package]
+version = "4.3.0"
+edition = "2021"
+license = "GPL-3.0"
+
+[workspace.dependencies]
+flate2 = "1"
+lz4_flex = "0.11"
+memmap2 = "0.9"
+thiserror = "2"
+eframe = { version = "0.31", default-features = false, features = ["wgpu", "default_fonts", "wayland", "x11", "accesskit", "persistence"] }
+egui_extras = { version = "0.31", features = ["image", "file", "serde"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "bmp", "dds"] }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = "2"
+x11rb = "0.13"
+regex = "1"
+texture2ddecoder = "0.1"
+pollster = "0.4"
+libc = "0.2"
