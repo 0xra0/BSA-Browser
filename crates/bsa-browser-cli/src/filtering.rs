@@ -184,7 +184,7 @@ impl FilterPredicateSimpleExclude {
 
 impl IFilterPredicate for FilterPredicateSimpleExclude {
     fn matches(&self, value: &str) -> bool {
-        self.pattern.is_match(value) == false
+        !self.pattern.is_match(value)
     }
 }
 

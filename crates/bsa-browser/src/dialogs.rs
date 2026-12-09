@@ -182,10 +182,10 @@ impl OptionsState {
 
         let mut icons = crate::settings::Icons::NONE;
         if self.icons_file_list {
-            icons = icons | crate::settings::Icons::FILE_LIST;
+            icons |= crate::settings::Icons::FILE_LIST;
         }
         if self.icons_folder_tree {
-            icons = icons | crate::settings::Icons::FOLDER_TREE;
+            icons |= crate::settings::Icons::FOLDER_TREE;
         }
         settings.icons = icons;
 
@@ -341,6 +341,7 @@ pub enum Modal {
     ExtractArchives(ExtractArchivesState),
 }
 
+#[derive(Default)]
 pub struct Dialogs {
     pub modal: Option<Modal>,
     /// Pending message (MessageDialog port).
@@ -357,18 +358,6 @@ pub struct Dialogs {
     pub extract_archives_result: Option<Vec<usize>>,
 }
 
-impl Default for Dialogs {
-    fn default() -> Self {
-        Self {
-            modal: None,
-            message: None,
-            confirm: None,
-            options_state: None,
-            applied_options: None,
-            extract_archives_result: None,
-        }
-    }
-}
 
 impl Dialogs {
     /// Port of `Common.ShowMessage`.

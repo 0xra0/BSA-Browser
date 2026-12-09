@@ -296,9 +296,9 @@ pub fn filter_files(
         // Filter by search
         if !search.is_empty() {
             let matched = if use_regex {
-                regex.as_ref().map_or(false, |re| re.is_match(&file.full_path))
+                regex.as_ref().is_some_and(|re| re.is_match(&file.full_path))
             } else {
-                pattern.as_ref().map_or(false, |p| p.is_match(&file.full_path))
+                pattern.as_ref().is_some_and(|p| p.is_match(&file.full_path))
             };
             if !matched {
                 continue;

@@ -335,9 +335,11 @@ mod x11_clipboard {
                         (uri_list, uri_data.as_bytes().to_vec())
                     } else if req.target == gnome {
                         (gnome, gnome_data.as_bytes().to_vec())
-                    } else if req.target == utf8 || req.target == string || req.target == text {
-                        (utf8, plain.as_bytes().to_vec())
-                    } else if req.target == compound {
+                    } else if req.target == utf8
+                        || req.target == string
+                        || req.target == text
+                        || req.target == compound
+                    {
                         (utf8, plain.as_bytes().to_vec())
                     } else {
                         (0, Vec::new())

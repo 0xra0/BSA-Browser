@@ -408,6 +408,6 @@ pub fn set_last_write_time(path: &str, time: std::time::SystemTime) -> std::io::
 fn to_io_error(e: ArchiveError) -> std::io::Error {
     match e {
         ArchiveError::Io(io) => io,
-        other => std::io::Error::new(std::io::ErrorKind::Other, other.to_string()),
+        other => std::io::Error::other(other.to_string()),
     }
 }

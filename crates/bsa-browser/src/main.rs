@@ -996,7 +996,7 @@ impl BrowserApp {
     }
 
     /// Port of `AddToRecentFiles` — call after a successful open.
-    fn add_to_recent_files(&mut self, path: &PathBuf) {
+    fn add_to_recent_files(&mut self, path: &std::path::Path) {
         platform::add_to_recent_files(
             &mut self.settings.recent_files,
             &path.to_string_lossy(),
@@ -1187,7 +1187,7 @@ impl BrowserApp {
                                 let mut sb = String::new();
                                 sb.push_str(&format!(
                                     "{} - RetrieveRealSize: {}\n\n",
-                                    &report_archive_name,
+                                    report_archive_name,
                                     self.settings.retrieve_real_size
                                 ));
                                 for (path, message) in &exceptions {
@@ -2965,10 +2965,7 @@ impl BrowserApp {
                     CopyWhat::Path => builder.push_str(&entry.full_path),
                     CopyWhat::FolderPath => {
                         let full = &entry.full_path;
-                        match full.rfind('/') {
-                            Some(pos) => builder.push_str(&full[..pos]),
-                            None => {}
-                        }
+                        if let Some(pos) = full.rfind('/') { builder.push_str(&full[..pos]) }
                     }
                     CopyWhat::FileName => builder.push_str(&sharp_bsa_ba2::utils::path_utils::file_name(
                         &entry.full_path,
@@ -3273,8 +3270,8 @@ impl BrowserApp {
                     .iter()
                     .filter_map(|&r| cv.filtered.get(r).map(|&fi| cv.files[fi].type_))
                     .collect();
-                let sel_has_removed = sel_types.iter().any(|t| *t == compare::CompareType::Removed);
-                let sel_has_added = sel_types.iter().any(|t| *t == compare::CompareType::Added);
+                let sel_has_removed = sel_types.contains(&compare::CompareType::Removed);
+                let sel_has_added = sel_types.contains(&compare::CompareType::Added);
                 let sel_has_unique_or_identical = sel_types
                     .iter()
                     .any(|t| matches!(t, compare::CompareType::Changed | compare::CompareType::Identical));

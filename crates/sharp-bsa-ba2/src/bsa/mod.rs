@@ -115,17 +115,19 @@ impl BsaState {
     /// Port of `BSA.ContainsFileNameBlobs`.
     pub fn contains_file_name_blobs(&self) -> bool {
         match self.magic {
-            BSA_HEADER_MAGIC => match self.header {
-                BsaHeader::Ob(h) => {
-                    if h.version == F3_HEADER_VERSION as u32 || h.version == SSE_HEADER_VERSION as u32
+            BSA_HEADER_MAGIC => {
+                if let BsaHeader::Ob(h) = &self.header {
+                    if h.version == F3_HEADER_VERSION as u32
+                        || h.version == SSE_HEADER_VERSION as u32
                     {
                         (h.archive_flags & F3_BSAARCHIVE_PREFIXFULLFILENAMES) > 0
                     } else {
                         false
                     }
+                } else {
+                    false
                 }
-                _ => false,
-            },
+            }
             _ => false,
         }
     }
@@ -192,6 +194,7 @@ pub fn open_bsa(
 
     state.magic = reader.read_u32()?;
 
+    let fp = archive.info.full_path.clone();
     if state.magic == MW_HEADER_MAGIC {
         // Morrowind uses this as version
         let header = BSAHeaderMW::read(reader, state.magic)?;
@@ -370,7 +373,6 @@ pub fn open_bsa(
             archive.files[i].full_path_original = archive.files[i].full_path.clone();
         }
     } else if {
-        let fp = archive.info.full_path.clone();
         try_open_xn_gine_bsa(archive, reader, state, &fp)?
     } {
         // Parsed in helper.
@@ -531,16 +533,15 @@ fn try_open_xn_gine_bsa(
             return Ok(false);
         }
 
-        let full_path: String;
-        if type_ == XnGineIndexType::NameRecord {
+        let full_path = if type_ == XnGineIndexType::NameRecord {
             let mut p = descriptor.name.clone();
             if p.trim().is_empty() {
                 p = format!("{:06}.bin", i);
             }
-            full_path = path_utils::normalize_path(&p);
+            path_utils::normalize_path(&p)
         } else {
-            full_path = format!("{:05}_{:06}.bin", descriptor.record_id, i);
-        }
+            format!("{:05}_{:06}.bin", descriptor.record_id, i)
+        };
 
         let entry = ArchiveEntry {
             bytes_written: 0,
@@ -552,7 +553,7 @@ fn try_open_xn_gine_bsa(
             full_path: full_path.clone(),
             full_path_original: full_path,
             compressed: descriptor.compressed != 0,
-            offset: record_offset as u64,
+            offset: record_offset,
             real_size: 0,
             size: descriptor.size as u32,
             kind: EntryKind::Xng {

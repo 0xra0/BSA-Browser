@@ -1,6 +1,10 @@
 //! Port of `BSA Browser/Preview/DDSViewer.cs` + `Common.PreviewTexture` —
 //! image decoding (DDS incl. BC1–BC7 via `texture2ddecoder`, plus PNG/BMP/JPG
 //! through the `image` crate) and the size-preserving downscale.
+//!
+//! The chunk loops mirror the C# byte-walking directly; the `as_chunks`
+//! style is a pure readability preference (clippy::chunks_exact_to_as_chunks).
+#![allow(clippy::chunks_exact_to_as_chunks)]
 
 /// A decoded RGBA8 image ready to display.
 #[derive(Debug, Clone)]
@@ -524,7 +528,7 @@ fn decode_masked32(
             return 0;
         }
         let shift = mask.trailing_zeros();
-        let bits = 32 - mask.leading_zeros() - shift.max(0); // count of set bits
+        let bits = 32 - mask.leading_zeros() - shift; // count of set bits
         let value = (v & mask) >> shift;
         if bits >= 8 {
             (value >> (bits - 8)) as u8

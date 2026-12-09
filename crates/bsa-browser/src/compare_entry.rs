@@ -79,7 +79,7 @@ pub fn format_n0(value: u32) -> String {
     let digits = value.to_string();
     let mut out = String::with_capacity(digits.len() + digits.len() / 3);
     for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i) % 3 == 0 {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(c);
@@ -242,8 +242,11 @@ pub fn compare_properties(a: &ArchiveEntry, b: &ArchiveEntry) -> Vec<CompareProp
 /// Returns `Err` where the C# task would fault: the entry data can't be read,
 /// or the compare data is longer than the source buffer (C#
 /// `IndexOutOfRangeException`).
-pub fn diff(
-    source: &ArchiveEntry,
+// The C# compare task returns void and simply faults; the port keeps
+    // Result<_, ()> to preserve the no-error-text behavior.
+    #[allow(clippy::result_unit_err)]
+    pub fn diff(
+        source: &ArchiveEntry,
     source_buffer: &[u8],
     entry: &ArchiveEntry,
 ) -> Result<ArchiveEntryCompare, ()> {

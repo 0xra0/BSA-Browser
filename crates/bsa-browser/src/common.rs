@@ -14,9 +14,9 @@ pub fn format_bytes(bytes: i64) -> String {
 /// Port of `Common.FormatTimeRemaining` (`time` in milliseconds).
 pub fn format_time_remaining(time_ms: i64) -> String {
     let total_seconds = time_ms / 1000;
-    let hours = (total_seconds / 3600) as i64;
-    let minutes = ((total_seconds % 3600) / 60) as i64;
-    let seconds = (total_seconds % 60) as i64;
+    let hours = total_seconds / 3600;
+    let minutes = (total_seconds % 3600) / 60;
+    let seconds = total_seconds % 60;
 
     let mut ss: Vec<String> = Vec::new();
     if hours > 0 {
@@ -70,8 +70,7 @@ pub fn open_archive(file: &std::path::Path, settings: &Settings) -> OpenArchiveR
 
     match extension.as_str() {
         ".bsa" | ".dat" => {
-            if sharp_bsa_ba2::bsa::is_supported_version_enc(file, encoding).unwrap_or(false) == false
-            {
+            if !sharp_bsa_ba2::bsa::is_supported_version_enc(file, encoding).unwrap_or(false) {
                 return OpenArchiveResult::UnsupportedVersion;
             }
             match Archive::open_with(
@@ -170,8 +169,7 @@ pub fn create_temp_directory() -> std::io::Result<String> {
             ));
         }
     }
-    Err(std::io::Error::new(
-        std::io::ErrorKind::Other,
+    Err(std::io::Error::other(
         "Could not create temp folder: directory is full",
     ))
 }

@@ -54,25 +54,19 @@ impl ArchiveNodeTree {
     }
 
     /// Port of `GetRootNode` (the root is the outermost node in a flat tree;
-    /// here we walk a nested structure instead).
+    /// the ported model nests children directly and carries no parent links,
+    /// so the C# walk up the parents is a no-op here).
     pub fn get_root_node(&self) -> &ArchiveNodeTree {
-        let mut node = self;
-        while node.parent.is_some() {
-            node = node.sub_nodes.last().map(|_| node).unwrap_or(node);
-            break;
-        }
-        node
+        self
     }
 
     /// Port of `GetTreePath(ignoreRoot)` — joins names with the platform
     /// separator, optionally skipping the root.
     pub fn get_tree_path(&self, ignore_root: bool) -> String {
-        let mut parts: Vec<&str> = Vec::new();
-        parts.push(&self.name);
         // The ported model nests children directly; the path is the chain of
         // names from the topmost node.
         let _ = ignore_root;
-        parts.join(std::path::MAIN_SEPARATOR_STR)
+        [self.name.as_str()].join(std::path::MAIN_SEPARATOR_STR)
     }
 }
 

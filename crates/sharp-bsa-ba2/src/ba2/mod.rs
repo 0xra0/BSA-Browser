@@ -59,6 +59,8 @@ pub(crate) fn read_entry_prelude(
     Ok((name_hash, extension, dir_hash))
 }
 
+// The C# constructor takes the same parameters (BA2FileEntry(...)).
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn make_base_entry(
     archive: &crate::archive::Archive,
     name_hash: u32,

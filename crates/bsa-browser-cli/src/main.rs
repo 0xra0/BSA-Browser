@@ -374,7 +374,7 @@ fn open_archive(file: &str, args: &Arguments) -> Result<Archive, String> {
     // construction).
     archive
         .files
-        .sort_by(|a, b| a.lower_path().cmp(&b.lower_path())); // CompareOrdinal
+        .sort_by_key(|a| a.lower_path()); // CompareOrdinal
     Ok(archive)
 }
 
@@ -384,7 +384,7 @@ fn handle_unsupported_textures(args: &Arguments, files: &mut Vec<ArchiveEntry>) 
     let mut i = files.len();
     while i > 0 {
         i -= 1;
-        if files[i].kind_is_ba2_texture() && files[i].is_format_supported() == false {
+        if files[i].kind_is_ba2_texture() && !files[i].is_format_supported() {
             if args.no_headers {
                 files[i].set_generate_texture_header(false);
             } else {
@@ -432,7 +432,7 @@ fn format_n0(value: u32) -> String {
     let digits = value.to_string();
     let mut out = String::with_capacity(digits.len() + digits.len() / 3);
     for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i) % 3 == 0 {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
             out.push(',');
         }
         out.push(c);

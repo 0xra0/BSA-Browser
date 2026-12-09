@@ -68,19 +68,12 @@ pub fn open_externally(path: &str) {
     let _ = std::process::Command::new("xdg-open").arg(path).spawn();
 }
 
+#[derive(Default)]
 pub struct PreviewManager {
     next_id: u64,
     pub windows: Vec<PreviewWindow>,
 }
 
-impl Default for PreviewManager {
-    fn default() -> Self {
-        Self {
-            next_id: 0,
-            windows: Vec::new(),
-        }
-    }
-}
 
 impl PreviewManager {
     /// Port of `DDSViewer` construction: decode, downscale to

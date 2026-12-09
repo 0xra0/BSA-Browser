@@ -186,7 +186,7 @@ pub fn dxgi_format_full_name(format: u8) -> Option<&'static str> {
 }
 
 /// Working copy of the `DDS_HEADER` struct fields used by `WriteHeader`.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Default)]
 pub struct DdsHeader {
     pub dw_size: u32,
     pub dw_header_flags: u32,
@@ -207,29 +207,6 @@ pub struct DdsHeader {
     pub dw_cubemap_flags: u32,
 }
 
-impl Default for DdsHeader {
-    fn default() -> Self {
-        Self {
-            dw_size: 0,
-            dw_header_flags: 0,
-            dw_height: 0,
-            dw_width: 0,
-            dw_pitch_or_linear_size: 0,
-            dw_depth: 0,
-            dw_mip_map_count: 0,
-            pf_dw_size: 0,
-            pf_dw_flags: 0,
-            pf_dw_four_cc: 0,
-            pf_dw_rgb_bit_count: 0,
-            pf_dw_r_bit_mask: 0,
-            pf_dw_g_bit_mask: 0,
-            pf_dw_b_bit_mask: 0,
-            pf_dw_a_bit_mask: 0,
-            dw_surface_flags: 0,
-            dw_cubemap_flags: 0,
-        }
-    }
-}
 
 impl DdsHeader {
     /// Port of `DDS_HEADER.Write`.
@@ -353,6 +330,9 @@ const XBOX_BASE_ALIGNMENT: u32 = 256;
 const XBOX_XDK_VERSION: u32 = 13202;
 
 /// Port of `BA2TextureEntry.WriteHeader(bw)`.
+// The C# writes the header fields sequentially on a zeroed struct —
+// kept in the same shape (clippy::field_reassign_with_default).
+#[allow(clippy::field_reassign_with_default)]
 pub fn write_texture_header(entry: &mut ArchiveEntry, stream: &mut crate::archive_extract::DynStream) -> Result<()> {
     let (height, width, num_mips, format, is_cubemap, tile_mode) = match &entry.kind {
         EntryKind::Ba2Texture {
@@ -367,6 +347,8 @@ pub fn write_texture_header(entry: &mut ArchiveEntry, stream: &mut crate::archiv
         _ => return Ok(()),
     };
 
+    // The C# writes the header fields sequentially on a zeroed struct —
+    // kept in the same shape (clippy::field_reassign_with_default).
     let mut dds_header = DdsHeader::default();
 
     dds_header.dw_size = DDS_HEADER_SIZE;
@@ -399,27 +381,27 @@ pub fn write_texture_header(entry: &mut ArchiveEntry, stream: &mut crate::archiv
         Dxgi::BC1_UNORM => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'D', b'X', b'T', b'1');
-            dds_header.dw_pitch_or_linear_size = (width as u32 * height as u32 / 2) as u32; // 4bpp
+            dds_header.dw_pitch_or_linear_size = width as u32 * height as u32 / 2; // 4bpp
         }
         Dxgi::BC2_UNORM => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'D', b'X', b'T', b'3');
-            dds_header.dw_pitch_or_linear_size = (width as u32 * height as u32) as u32; // 8bpp
+            dds_header.dw_pitch_or_linear_size = width as u32 * height as u32; // 8bpp
         }
         Dxgi::BC5_UNORM => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'B', b'C', b'5', b'U');
-            dds_header.dw_pitch_or_linear_size = (width as u32 * height as u32) as u32; // 8bpp
+            dds_header.dw_pitch_or_linear_size = width as u32 * height as u32; // 8bpp
         }
         Dxgi::BC1_UNORM_SRGB => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'D', b'X', b'1', b'0');
-            dds_header.dw_pitch_or_linear_size = (width as u32 * height as u32 / 2) as u32; // 4bpp
+            dds_header.dw_pitch_or_linear_size = width as u32 * height as u32 / 2; // 4bpp
         }
         Dxgi::BC3_UNORM_SRGB | Dxgi::BC7_UNORM_SRGB | Dxgi::R32G32B32A32_FLOAT => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'D', b'X', b'1', b'0');
-            dds_header.dw_pitch_or_linear_size = (width as u32 * height as u32) as u32; // 8bpp
+            dds_header.dw_pitch_or_linear_size = width as u32 * height as u32; // 8bpp
         }
         Dxgi::R8G8B8A8_UNORM => {
             dds_header.dw_header_flags = 0x2100F;
@@ -488,19 +470,18 @@ pub fn write_texture_header(entry: &mut ArchiveEntry, stream: &mut crate::archiv
         Dxgi::BC3_UNORM => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'D', b'X', b'T', b'5');
-            dds_header.dw_pitch_or_linear_size = (width as u32 * height as u32) as u32; // 8bpp
+            dds_header.dw_pitch_or_linear_size = width as u32 * height as u32; // 8bpp
         }
         Dxgi::BC4_UNORM => {
             dds_header.dw_header_flags = 0xA1007;
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'B', b'C', b'4', b'U');
-            dds_header.dw_pitch_or_linear_size =
-                ((width / 4) * (height / 4) * 8) as u32;
+            dds_header.dw_pitch_or_linear_size = ((width / 4) * (height / 4) * 8) as u32;
         }
         Dxgi::BC5_SNORM => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'B', b'C', b'5', b'S');
-            dds_header.dw_pitch_or_linear_size = (width as u32 * height as u32) as u32; // 8bpp
+            dds_header.dw_pitch_or_linear_size = width as u32 * height as u32; // 8bpp
         }
         Dxgi::B8G8R8A8_UNORM => {
             dds_header.dw_header_flags = 0x2100F;
@@ -515,14 +496,12 @@ pub fn write_texture_header(entry: &mut ArchiveEntry, stream: &mut crate::archiv
         Dxgi::BC6H_UF16 => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'D', b'X', b'1', b'0');
-            dds_header.dw_pitch_or_linear_size =
-                (ceil_div4(width) * ceil_div4(height) * 16) as u32;
+            dds_header.dw_pitch_or_linear_size = ceil_div4(width) * ceil_div4(height) * 16;
         }
         Dxgi::BC7_UNORM => {
             dds_header.pf_dw_flags = DDS_FOURCC;
             dds_header.pf_dw_four_cc = make_fourcc(b'D', b'X', b'1', b'0');
-            dds_header.dw_pitch_or_linear_size =
-                (ceil_div4(width) * ceil_div4(height) * 16) as u32;
+            dds_header.dw_pitch_or_linear_size = ceil_div4(width) * ceil_div4(height) * 16;
         }
     }
 
@@ -563,20 +542,18 @@ pub fn write_texture_header(entry: &mut ArchiveEntry, stream: &mut crate::archiv
     stream.write_all(&DDS_MAGIC.to_le_bytes())?;
     dds_header.write(stream)?;
 
-    let needs_dxt10 = match dxgi {
+    let needs_dxt10 = matches!(
+        dxgi,
         Dxgi::BC1_UNORM_SRGB
-        | Dxgi::BC3_UNORM_SRGB
-        | Dxgi::BC6H_UF16
-        | Dxgi::BC7_UNORM
-        | Dxgi::BC7_UNORM_SRGB
-        | Dxgi::R32G32B32A32_FLOAT
-        | Dxgi::R8G8B8A8_UNORM_SRGB => true,
-        _ => false,
-    };
+            | Dxgi::BC3_UNORM_SRGB
+            | Dxgi::BC6H_UF16
+            | Dxgi::BC7_UNORM
+            | Dxgi::BC7_UNORM_SRGB
+            | Dxgi::R32G32B32A32_FLOAT
+            | Dxgi::R8G8B8A8_UNORM_SRGB
+    );
 
-    if needs_dxt10 {
-        write_dxt10(stream, format, is_cubemap)?;
-    } else if tile_mode as u32 != TILE_MODE_DEFAULT {
+    if needs_dxt10 || tile_mode as u32 != TILE_MODE_DEFAULT {
         write_dxt10(stream, format, is_cubemap)?;
     }
 
@@ -611,7 +588,7 @@ fn write_dxt10(
 
 fn ceil_div4(v: u16) -> u32 {
     // Math.Ceiling(width / 4m)
-    ((v as u32 + 3) / 4) as u32
+    u32::from(v).div_ceil(4)
 }
 
 fn set_data_size_position(entry: &mut ArchiveEntry, pos: i64) {

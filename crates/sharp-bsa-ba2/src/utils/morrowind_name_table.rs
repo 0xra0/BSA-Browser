@@ -60,7 +60,7 @@ fn parse(data: &[u8]) -> Option<HashMap<u64, String>> {
 
 /// Port of `MorrowindNameTable.Contains(hash)`.
 pub fn contains(hash: u64) -> bool {
-    NAME_TABLE.get().map_or(false, |t| t.contains_key(&hash))
+    NAME_TABLE.get().is_some_and(|t| t.contains_key(&hash))
 }
 
 /// Port of `MorrowindNameTable.Get(hash)`.

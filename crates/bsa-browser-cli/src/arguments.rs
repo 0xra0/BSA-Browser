@@ -209,7 +209,7 @@ fn parse_extract_options(arg: &str) -> Result<ExtractOptions, ParseError> {
     // Get chars after : or =
     let options: Vec<char> = arg
         .split([':', '='])
-        .last()
+        .next_back()
         .unwrap()
         .to_lowercase()
         .chars()
@@ -246,7 +246,7 @@ fn parse_list_options(arg: &str) -> Result<ListOptions, ParseError> {
     // Get chars after : or =
     let options: Vec<char> = arg
         .split([':', '='])
-        .last()
+        .next_back()
         .unwrap()
         .to_lowercase()
         .chars()

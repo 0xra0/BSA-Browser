@@ -234,26 +234,31 @@ fn worker_do_work(
             files_total,
         });
 
+        // contains_key / get_mut / insert in separate branches is the
+        // deliberate shape of the duplicate-name quirk.
+        #[allow(clippy::map_entry)]
         let mut run = |entry: &mut ArchiveEntry,
                    readers: &mut ReaderCache|
          -> Result<Option<String>, String> {
             if use_folder_path {
                 if !simulate {
-                    let mut reader = readers.get(entry).map_err(|e| e.to_string())?;
+                    let reader = readers.get(entry).map_err(|e| e.to_string())?;
                     entry
-                        .extract(&mut reader, folder, use_folder_path)
+                        .extract(reader, folder, use_folder_path)
                         .map_err(|e| e.to_string())?;
                 } else {
-                    let mut reader = readers.get(entry).map_err(|e| e.to_string())?;
+                    let reader = readers.get(entry).map_err(|e| e.to_string())?;
                     entry
-                        .get_data_stream(&mut reader)
+                        .get_data_stream(reader)
                         .map_err(|e| e.to_string())?;
                 }
                 return Ok(None);
             }
 
             // Keep track of what files have been extracted previously and add
-            // a number to files with identical filenames.
+            // a number to files with identical filenames. (contains_key /
+            // get_mut / insert in separate branches is the deliberate shape
+            // of the duplicate-name quirk — clippy::map_entry.)
             let file_name = entry.file_name();
             if extracted.contains_key(&file_name) {
                 let filename = sharp_bsa_ba2::utils::path_utils::file_name_without_extension(
@@ -267,27 +272,27 @@ fn worker_do_work(
                 let new_name = format!("{} ({}){}", filename, n, extension);
 
                 if !simulate {
-                    let mut reader = readers.get(entry).map_err(|e| e.to_string())?;
+                    let reader = readers.get(entry).map_err(|e| e.to_string())?;
                     entry
-                        .extract_as(&mut reader, folder, use_folder_path, &new_name)
+                        .extract_as(reader, folder, use_folder_path, &new_name)
                         .map_err(|e| e.to_string())?;
                 } else {
-                    let mut reader = readers.get(entry).map_err(|e| e.to_string())?;
+                    let reader = readers.get(entry).map_err(|e| e.to_string())?;
                     entry
-                        .get_data_stream(&mut reader)
+                        .get_data_stream(reader)
                         .map_err(|e| e.to_string())?;
                 }
                 Ok(None)
             } else {
                 if !simulate {
-                    let mut reader = readers.get(entry).map_err(|e| e.to_string())?;
+                    let reader = readers.get(entry).map_err(|e| e.to_string())?;
                     entry
-                        .extract(&mut reader, folder, use_folder_path)
+                        .extract(reader, folder, use_folder_path)
                         .map_err(|e| e.to_string())?;
                 } else {
-                    let mut reader = readers.get(entry).map_err(|e| e.to_string())?;
+                    let reader = readers.get(entry).map_err(|e| e.to_string())?;
                     entry
-                        .get_data_stream(&mut reader)
+                        .get_data_stream(reader)
                         .map_err(|e| e.to_string())?;
                 }
                 extracted.insert(file_name, 0);

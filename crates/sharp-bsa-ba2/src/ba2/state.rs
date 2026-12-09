@@ -16,7 +16,7 @@ pub struct Ba2State {
 impl Ba2State {
     /// Port of `BA2.HasNameTable` → `Header.NameTableOffset > 0`.
     pub fn has_name_table(&self) -> bool {
-        self.header.map_or(false, |h| h.name_table_offset > 0)
+        self.header.is_some_and(|h| h.name_table_offset > 0)
     }
 
     /// Port of `BA2.VersionString` → `Header.Version.ToString()`.

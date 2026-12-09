@@ -111,12 +111,9 @@ pub fn utf7_decode_char(bytes: &[u8], pos: usize) -> (char, usize) {
     }
 
     let u = units[0] as u32;
-    let ch = match char::from_u32(u) {
-        Some(c) => c,
-        // Surrogates can't stand alone; .NET would try to pair them with the
-        // next run — archive name tables don't produce these, mirror with '?'
-        None => '?',
-    };
+    // Surrogates can't stand alone; .NET would try to pair them with the
+    // next run — archive name tables don't produce these, mirror with '?'.
+    let ch = char::from_u32(u).unwrap_or('?');
     (ch, consumed)
 }
 

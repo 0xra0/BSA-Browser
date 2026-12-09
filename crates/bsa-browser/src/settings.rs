@@ -43,18 +43,13 @@ impl std::ops::BitOrAssign for Icons {
 }
 
 /// Port of `ArchiveFileSortOrder`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub enum ArchiveFileSortOrder {
+    #[default]
     FilePath,
     FileSize,
     Archive,
     Extra,
-}
-
-impl Default for ArchiveFileSortOrder {
-    fn default() -> Self {
-        Self::FilePath
-    }
 }
 
 /// Port of `QuickExtractPath`.
