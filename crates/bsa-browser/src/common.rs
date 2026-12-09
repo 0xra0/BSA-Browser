@@ -239,8 +239,12 @@ mod tests {
         };
 
         replace_gnf_extensions(std::slice::from_mut(&mut entry), true);
-        // original ext ".DDS" starts uppercase → ".GNF"
-        assert_eq!(entry.full_path, "textures/test.GNF");
+        // original ext ".DDS" starts uppercase → ".GNF". The C# uses
+        // Path.Combine, which inserts the platform separator — mirrored
+        // via MAIN_SEPARATOR (on Windows the original yields
+        // "textures\test.GNF" too).
+        let sep = std::path::MAIN_SEPARATOR;
+        assert_eq!(entry.full_path, format!("textures{sep}test.GNF"));
 
         replace_gnf_extensions(std::slice::from_mut(&mut entry), false);
         assert_eq!(entry.full_path, "textures/test.DDS");
