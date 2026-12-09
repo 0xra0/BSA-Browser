@@ -247,27 +247,32 @@ pub fn open_bsa(
             reader.set_position(reader.position() - 4); // Go Back
         }
 
-        for i in 0..header.file_count as usize {
+        for (i, entry) in archive
+            .files
+            .iter_mut()
+            .take(header.file_count as usize)
+            .enumerate()
+        {
             if state.has_name_table_mw {
                 let name = reader.read_string_to('\0')?;
-                archive.files[i].full_path = path_utils::normalize_path(&name);
+                entry.full_path = path_utils::normalize_path(&name);
             } else {
                 let hash = reader.read_u64()?;
 
                 if morrowind_name_table::contains(hash) {
-                    archive.files[i].full_path = morrowind_name_table::get(hash).unwrap().to_string();
-                    archive.files[i].had_hash_translated = true;
+                    entry.full_path = morrowind_name_table::get(hash).unwrap().to_string();
+                    entry.had_hash_translated = true;
                 } else {
-                    archive.files[i].full_path = format!("{:X}", hash);
+                    entry.full_path = format!("{:X}", hash);
                 }
 
-                if let EntryKind::Bsa { mw_name_hash, .. } = &mut archive.files[i].kind {
+                if let EntryKind::Bsa { mw_name_hash, .. } = &mut entry.kind {
                     *mw_name_hash = hash;
                 }
             }
 
-            archive.files[i].full_path_original = archive.files[i].full_path.clone();
-            archive.files[i].index = i as i32;
+            entry.full_path_original = entry.full_path.clone();
+            entry.index = i as i32;
         }
     } else if state.magic == BSA_HEADER_MAGIC {
         let header = BSAHeader::read(reader)?;
@@ -346,35 +351,33 @@ pub fn open_bsa(
             // Save the position so we can go back after to the name table
             let pos = reader.position();
 
-            for i in 0..header.file_count as usize {
-                if !archive.files[i].compressed {
+            for entry in archive.files.iter_mut().take(header.file_count as usize) {
+                if !entry.compressed {
                     continue;
                 }
 
-                reader.set_position(archive.files[i].offset);
+                reader.set_position(entry.offset);
 
                 if state.contains_file_name_blobs() {
                     let len = reader.read_u8()?;
                     // C# `Position += ReadByte() + 1` (from the pre-read position)
-                    reader.set_position(archive.files[i].offset + len as u64 + 1);
+                    reader.set_position(entry.offset + len as u64 + 1);
                 }
 
-                archive.files[i].real_size = reader.read_u32()?;
+                entry.real_size = reader.read_u32()?;
             }
 
             reader.set_position(pos);
         }
 
         // Read name table
-        for i in 0..header.file_count as usize {
+        for entry in archive.files.iter_mut().take(header.file_count as usize) {
             let name = reader.read_string_to('\0')?;
-            let full_path = path_utils::path_combine(&archive.files[i].full_path, &name);
-            archive.files[i].full_path = path_utils::normalize_path(&full_path);
-            archive.files[i].full_path_original = archive.files[i].full_path.clone();
+            let full_path = path_utils::path_combine(&entry.full_path, &name);
+            entry.full_path = path_utils::normalize_path(&full_path);
+            entry.full_path_original = entry.full_path.clone();
         }
-    } else if {
-        try_open_xn_gine_bsa(archive, reader, state, &fp)?
-    } {
+    } else if try_open_xn_gine_bsa(archive, reader, state, &fp)? {
         // Parsed in helper.
     } else {
         // Assume it's a Fallout 2 DAT

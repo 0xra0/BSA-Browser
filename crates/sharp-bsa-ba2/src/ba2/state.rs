@@ -61,7 +61,7 @@ pub fn open_ba2(
         reader.set_position(header.name_table_offset);
 
         // Assign full names to each file
-        for i in 0..header.num_files as usize {
+        for entry in archive.files.iter_mut().take(header.num_files as usize) {
             // Port of the try/catch wrapper:
             // `throw new Exception("Error reading name table. Try different encoding.", ex)`
             let len = reader.read_i16()?;
@@ -78,8 +78,8 @@ pub fn open_ba2(
                 }
             };
 
-            archive.files[i].full_path = path_utils::normalize_path(&full_path);
-            archive.files[i].full_path_original = archive.files[i].full_path.clone();
+            entry.full_path = path_utils::normalize_path(&full_path);
+            entry.full_path_original = entry.full_path.clone();
         }
     }
 
