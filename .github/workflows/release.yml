@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build
+        run: cargo build --workspace --release
+      - name: Run tests
+        run: cargo test --workspace --release
+      - name: Package
+        shell: bash
+        run: |
+          name=bsa-browser-${{ matrix.target }}
+          mkdir -p "dist/$name"
+          cp target/release/bsa-browser* "dist/$name/" 2>/dev/null || true
+          cp target/release/bsab* "dist/$name/" 2>/dev/null || true
+          cp README.md PORT_NOTES.md "dist/$name/"
+          cd dist
+          if [ "${{ matrix.archive }}" = "zip" ]; then
+            7z a "../$name.zip" "$name"
+          else
+            tar czf "../$name.tar.gz" "$name"
+          fi
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: bsa-browser-${{ matrix.target }}.*
+          fail_on_unmatched_files: true
