@@ -71,7 +71,10 @@ pub enum SingleInstanceResult {
 /// Port of `Program.Main`'s named mutex + IPC: on Unix a domain socket in the
 /// temp dir takes the mutex's role; a second instance forwards its args over
 /// the socket instead of writing the `bsa_browser_ipc.txt` temp file.
-pub fn enforce_single_instance(args: &[String]) -> SingleInstanceResult {
+// On Windows the named-mutex enforcement lands with the windows-sys pass;
+    // the stub path never reads args (clippy::unused_variables).
+    #[cfg_attr(windows, allow(unused_variables))]
+    pub fn enforce_single_instance(args: &[String]) -> SingleInstanceResult {
     #[cfg(unix)]
     {
         let sock_path = std::env::temp_dir().join("bsa_browser.sock");
@@ -147,6 +150,7 @@ pub fn handle_association_args(args: &[String]) -> bool {
 /// dispatching to KDE's Qt binaries, portal services) print noise like
 /// `qt.qpa.services: Failed to register with host portal ...` that must not
 /// land in the app's terminal.
+#[cfg(not(target_os = "windows"))]
 fn spawn_quiet(cmd: &mut std::process::Command) -> bool {
     use std::process::Stdio;
     let result = cmd

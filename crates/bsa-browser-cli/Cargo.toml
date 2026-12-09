@@ -12,4 +12,7 @@ path = "src/main.rs"
 [dependencies]
 sharp-bsa-ba2 = { path = "../sharp-bsa-ba2" }
 regex.workspace = true
-libc.workspace = true
+
+
+[target.'cfg(unix)'.dependencies]
+libc = { workspace = true }
