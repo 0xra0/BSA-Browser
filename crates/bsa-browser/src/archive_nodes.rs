@@ -497,17 +497,6 @@ mod tests {
         std::fs::write(path, &b).unwrap();
     }
 
-    fn find_node<'a>(
-        root: &'a ArchiveNodeTree,
-        chain: &[usize],
-    ) -> &'a ArchiveNodeTree {
-        let mut node = root;
-        for &i in chain {
-            node = &node.sub_nodes[i];
-        }
-        node
-    }
-
     #[test]
     fn add_archive_to_tree_builds_directories() {
         let dir = std::env::temp_dir().join(format!("tree_{}", std::process::id()));

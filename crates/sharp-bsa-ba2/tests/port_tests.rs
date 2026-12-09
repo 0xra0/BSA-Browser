@@ -74,7 +74,10 @@ fn oblivion_bsa_uncompressed() {
     assert_eq!(archive.files.len(), 1);
 
     let entry = &archive.files[0];
-    assert_eq!(entry.full_path, "textures/test.dds");
+    // The C# normalizes archive paths to Path.DirectorySeparatorChar
+    // (NormalizePath) — on Windows that is a backslash.
+    let sep = std::path::MAIN_SEPARATOR;
+    assert_eq!(entry.full_path, format!("textures{sep}test.dds"));
     assert!(!entry.compressed);
     assert_eq!(entry.size, file_data.len() as u32);
 
@@ -189,13 +192,14 @@ fn folder_index_quirk_is_preserved() {
     let archive = Archive::open(&path).unwrap();
     assert_eq!(archive.files.len(), 4);
     // Quirk: folder 1's loop wrote Index=j into Files[0..2] again.
+    let sep = std::path::MAIN_SEPARATOR;
     assert_eq!(archive.files[0].index, 0);
     assert_eq!(archive.files[1].index, 1);
     assert_eq!(archive.files[2].index, -1);
     assert_eq!(archive.files[3].index, -1);
     // Paths still combine folder + name table in order.
-    assert_eq!(archive.files[0].full_path, "aaa/f1");
-    assert_eq!(archive.files[3].full_path, "bbb/f4");
+    assert_eq!(archive.files[0].full_path, format!("aaa{sep}f1"));
+    assert_eq!(archive.files[3].full_path, format!("bbb{sep}f4"));
 }
 
 #[test]
@@ -391,7 +395,7 @@ fn ba2_dx10_noheader_unsupported_format() {
     let path = std::env::temp_dir().join("noheader_test.ba2");
     std::fs::write(&path, &b).unwrap();
 
-    let mut archive = Archive::open(&path).expect("open");
+    let archive = Archive::open(&path).expect("open");
     let mut reader =
         sharp_bsa_ba2::BinaryReader::new(&path, sharp_bsa_ba2::TextEncoding::Utf7).unwrap();
     let mut entry = archive.files[0].clone();

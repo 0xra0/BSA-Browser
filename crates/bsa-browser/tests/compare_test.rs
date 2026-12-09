@@ -112,20 +112,22 @@ fn classify_added_removed_changed_identical() {
     let a = write_and_open(&dir, "a.bsa", &a_bytes);
     let b = write_and_open(&dir, "b.bsa", &b_bytes);
 
-    // Union of both archives: same, changed, onlyA, onlyB
+    // Union of both archives: same, changed, onlyA, onlyB.
     let files = run_compare(&a, &b);
     assert_eq!(files.len(), 4);
 
     // Sorted by type ordinal (Removed=1, Added=2, Changed=3, Identical=4),
-    // then natural path order.
+    // then natural path order. Archive paths carry the platform separator
+    // (C# NormalizePath quirk).
+    let sep = std::path::MAIN_SEPARATOR;
     assert_eq!(files[0].type_, CompareType::Removed);
-    assert_eq!(files[0].full_path, "textures/onlyA.dds");
+    assert_eq!(files[0].full_path, format!("textures{sep}onlyA.dds"));
     assert_eq!(files[1].type_, CompareType::Added);
-    assert_eq!(files[1].full_path, "textures/onlyB.dds");
+    assert_eq!(files[1].full_path, format!("textures{sep}onlyB.dds"));
     assert_eq!(files[2].type_, CompareType::Changed);
-    assert_eq!(files[2].full_path, "textures/changed.dds");
+    assert_eq!(files[2].full_path, format!("textures{sep}changed.dds"));
     assert_eq!(files[3].type_, CompareType::Identical);
-    assert_eq!(files[3].full_path, "textures/same.dds");
+    assert_eq!(files[3].full_path, format!("textures{sep}same.dds"));
 }
 
 #[test]
